@@ -1,0 +1,17 @@
+{
+  "part": "ping_pong_ball_case",
+  "valid": true,
+  "bbox_mm": {
+    "x": 109.422,
+    "y": 50.706,
+    "z": 30.421
+  },
+  "volume_cm3": 36.816,
+  "build_volume_mm": [
+    180.0,
+    180.0,
+    180.0
+  ],
+  "fits_build_volume": true,
+  "warnings": []
+}

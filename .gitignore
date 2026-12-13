@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+.DS_Store
+# rebuilt from versions/ by build_viewer.py
+parts/*/artifact/

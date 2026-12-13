@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="Interactive 3D viewer for a 3D-printable part and its full edit history. Rotate and zoom the model, step through every saved version, ghost the previous version over the current one, and read what changed: parameters, checks, size and volume, and the design brief. Laid out like an engineering datasheet with a large 3D viewport and a version list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e9edf9);--mute:light-dark(#4a5270,#a3acc8);--zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d4dbf3,#26314f);--strip:#1240e0;--acc:light-dark(#1240e0,#7d9bff);--bad:light-dark(#c4231b,#ff7a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,5vw,44px)}h2{font-size:22px}h3{font-size:16px;margin-bottom:8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--strip);color:#fff;padding:18px 0 16px}
+header p{margin:6px 0 0;opacity:.9;font-size:15px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padding-top:20px;padding-bottom:20px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#view{position:relative;height:min(62vh,600px);min-height:320px;background:var(--zone);border:1px solid var(--line);border-radius:6px;overflow:hidden;touch-action:none}
+#view canvas{display:block;width:100%;height:100%}
+#status{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mute);text-align:center;padding:20px}
+#status[hidden]{display:none}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:10px;font-size:15px}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--strip)}
+aside h2{margin-bottom:10px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:min(62vh,600px);overflow:auto}
+ol button{width:100%;text-align:start;padding:10px 12px;display:grid;gap:2px;height:auto}
+ol button[aria-current=true]{background:var(--zone);border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
+.vid{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600}
+.vdate{color:var(--mute);font-size:13px}
+.vsum{font-size:14px;overflow-wrap:anywhere}
+.details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;padding-bottom:40px;border-top:1px solid var(--line);padding-top:20px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.fig{background:var(--zone);border-radius:6px;padding:10px 12px}
+.fig b{display:block;font-family:"Space Grotesk",Inter,sans-serif;font-size:22px;line-height:1.15}
+.fig span{color:var(--mute);font-size:13px}
+ul{margin:0;padding-left:20px}
+.warn{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+td:last-child{text-align:end;font-variant-numeric:tabular-nums}
+tr.changed td{color:var(--acc);font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--zone);border-radius:6px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;margin:0}
+.note{color:var(--mute);font-size:13px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1 id="name">__TITLE__</h1><p id="sub">Loading versions…</p></div></header>
+<main class="wrap">
+  <section>
+    <div id="view" aria-label="3D view of the selected version. Drag to rotate, scroll or pinch to zoom."><p id="status">Loading 3D viewer…</p></div>
+    <div class="tools">
+      <button id="reset" type="button">Reset view</button>
+      <label><input type="checkbox" id="wire"> Wireframe</label>
+      <label><input type="checkbox" id="ghost"> Show previous version</label>
+      <span class="note">Grid squares are 10 mm. Shown as laid out on the print bed.</span>
+    </div>
+  </section>
+  <aside>
+    <h2>Versions</h2>
+    <ol id="versions"></ol>
+  </aside>
+</main>
+<section class="wrap details">
+  <div>
+    <h2 id="vtitle"></h2>
+    <p id="vsum"></p>
+    <div class="figs" id="figs"></div>
+    <h3>What changed</h3>
+    <ul id="changes"></ul>
+    <p class="warn" id="warns"></p>
+  </div>
+  <div>
+    <h3>Parameters</h3>
+    <table id="params"></table>
+  </div>
+  <div>
+    <h3>Brief</h3>
+    <pre id="brief"></pre>
+  </div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/STLLoader.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const status = $('status');
+let data = null, current = null;
+const cache = new Map();
+
+if (!window.THREE || !THREE.STLLoader || !THREE.OrbitControls) {
+  status.textContent = 'The 3D library did not load. Version details are still listed below.';
+}
+
+/* ---------- 3D scene ---------- */
+const view = $('view');
+let renderer, scene, camera, controls, mesh, ghost, grid;
+const loader = window.THREE && THREE.STLLoader ? new THREE.STLLoader() : null;
+
+function initScene() {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+  view.appendChild(renderer.domElement);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(35, 1, 0.1, 5000);
+  camera.up.set(0, 0, 1);
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = false;
+  controls.addEventListener('change', draw);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a8, 0.85));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+  sun.position.set(1, -1.4, 2);
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.3);
+  fill.position.set(-1.5, 1, 0.5);
+  scene.add(fill);
+  const ro = new ResizeObserver(resize);
+  ro.observe(view);
+}
+
+function resize() {
+  if (!renderer) return;
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  draw();
+}
+
+function draw() { if (renderer) renderer.render(scene, camera); }
+
+function loadGeometry(v) {
+  if (cache.has(v.id)) return cache.get(v.id);
+  const p = fetch(v.model).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(m => {
+    const bin = atob(m.data), buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    const g = loader.parse(buf.buffer);
+    g.computeVertexNormals();
+    return g;
+  });
+  p.catch(() => cache.delete(v.id));
+  cache.set(v.id, p);
+  return p;
+}
+
+function setGrid(size) {
+  if (grid) scene.remove(grid);
+  const n = Math.max(10, Math.ceil(size / 10) * 10 + 20);
+  grid = new THREE.GridHelper(n, n / 10, 0x6f7da8, 0x9aa6c8);
+  grid.rotation.x = Math.PI / 2;
+  grid.material.transparent = true;
+  grid.material.opacity = 0.45;
+  scene.add(grid);
+}
+
+let framed = false;
+function frame(geo) {
+  geo.computeBoundingBox();
+  const b = geo.boundingBox, c = new THREE.Vector3(), s = new THREE.Vector3();
+  b.getCenter(c); b.getSize(s);
+  const r = Math.max(s.x, s.y, s.z);
+  setGrid(Math.max(s.x, s.y));
+  controls.target.copy(c);
+  camera.position.copy(c).add(new THREE.Vector3(0.9, -1.5, 1.05).normalize().multiplyScalar(r * 2.1));
+  camera.near = r / 100; camera.far = r * 100; camera.updateProjectionMatrix();
+  controls.update();
+}
+
+async function show(v) {
+  if (!loader) return;
+  if (!renderer) initScene();
+  status.hidden = false;
+  status.textContent = `Loading ${v.id}…`;
+  try {
+    const geo = await loadGeometry(v);
+    if (current !== v) return;
+    if (mesh) scene.remove(mesh);
+    mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x2f5cf0, roughness: 0.55, metalness: 0.05, wireframe: $('wire').checked }));
+    scene.add(mesh);
+    if (!framed) { frame(geo); framed = true; }
+    status.hidden = true;
+    await showGhost();
+    resize();
+  } catch (e) {
+    status.hidden = false;
+    status.textContent = `Could not load the model for ${v.id}.`;
+  }
+}
+
+async function showGhost() {
+  if (ghost) { scene.remove(ghost); ghost = null; }
+  const i = data.versions.indexOf(current);
+  if (!$('ghost').checked || i < 1) { draw(); return; }
+  const prev = data.versions[i - 1];
+  const geo = await loadGeometry(prev);
+  ghost = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xff7a1a, wireframe: true, transparent: true, opacity: 0.35 }));
+  scene.add(ghost);
+  draw();
+}
+
+$('reset').addEventListener('click', () => { if (mesh) frame(mesh.geometry); draw(); });
+$('wire').addEventListener('change', e => { if (mesh) { mesh.material.wireframe = e.target.checked; draw(); } });
+$('ghost').addEventListener('change', () => { if (current) showGhost(); });
+
+/* ---------- details ---------- */
+function fmt(n, d = 1) { return typeof n === 'number' ? n.toFixed(d).replace(/\.0+$/, '') : '?'; }
+
+function renderDetails(v) {
+  const i = data.versions.indexOf(v);
+  $('vtitle').textContent = `${v.id}${i === data.versions.length - 1 ? ' · current' : ''}`;
+  $('vsum').textContent = v.summary || '';
+
+  const r = v.report || {}, bb = r.bbox_mm || {};
+  const figs = [
+    [`${fmt(bb.x)} × ${fmt(bb.y)} × ${fmt(bb.z)}`, 'size on the bed, mm'],
+    [r.volume_cm3 != null ? `${fmt(r.volume_cm3, 2)} cm³` : '?', 'plastic volume'],
+    [r.valid === true ? 'Valid' : r.valid === false ? 'Invalid' : '?', 'solid check'],
+    [r.fits_build_volume === true ? 'Fits' : r.fits_build_volume === false ? 'Too big' : 'Unknown', 'printer build volume'],
+  ];
+  $('figs').replaceChildren(...figs.map(([b, s]) => { const d = el('div', null, 'fig'); d.append(el('b', b), el('span', s)); return d; }));
+
+  const ch = $('changes');
+  const items = [];
+  if (!v.based_on) items.push('First version.');
+  else {
+    items.push(`Based on ${v.based_on}.`);
+    if (v.brief_changed) items.push('The brief changed.');
+    for (const c of v.param_changes || []) {
+      if (c.old == null) items.push(`${c.name} added: ${c.new}`);
+      else if (c.new == null) items.push(`${c.name} removed (was ${c.old})`);
+      else items.push(`${c.name}: ${c.old} → ${c.new}`);
+    }
+    if (!(v.param_changes || []).length) items.push('No parameter changes (geometry code only).');
+  }
+  ch.replaceChildren(...items.map(t => el('li', t)));
+  $('warns').textContent = (r.warnings || []).length ? 'Warnings: ' + r.warnings.join('; ') : '';
+
+  const changed = new Set((v.param_changes || []).map(c => c.name));
+  const rows = Object.entries(v.params || {}).map(([k, val]) => {
+    const tr = el('tr'); if (changed.has(k)) tr.className = 'changed';
+    tr.append(el('td', k), el('td', val)); return tr;
+  });
+  $('params').replaceChildren(...rows);
+  $('brief').textContent = v.brief || '';
+}
+
+function select(v, push) {
+  current = v;
+  for (const b of document.querySelectorAll('#versions button')) b.setAttribute('aria-current', String(b.dataset.id === v.id));
+  renderDetails(v);
+  if (push && location.hash !== '#' + v.id) history.replaceState(null, '', '#' + v.id);
+  show(v);
+}
+
+function fromHash() {
+  const id = location.hash.slice(1);
+  return data.versions.find(v => v.id === id) || data.versions[data.versions.length - 1];
+}
+
+fetch('data.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  data = d;
+  const n = d.versions.length, last = d.versions[n - 1];
+  $('sub').textContent = `${n} version${n === 1 ? '' : 's'} · current ${last.id} · updated ${last.date || d.built || ''}`;
+  const list = $('versions');
+  list.replaceChildren(...d.versions.slice().reverse().map(v => {
+    const li = el('li'), b = el('button');
+    b.type = 'button'; b.dataset.id = v.id;
+    b.append(el('span', v.id, 'vid'), el('span', v.date || '', 'vdate'), el('span', v.summary || '', 'vsum'));
+    b.addEventListener('click', () => select(v, true));
+    li.append(b); return li;
+  }));
+  select(fromHash(), false);
+  addEventListener('hashchange', () => { const v = fromHash(); if (v !== current) select(v, false); });
+}).catch(() => { $('sub').textContent = 'Could not load the version list.'; status.textContent = 'Could not load data.json.'; });
+}
+</script>
+</body>
+</html>

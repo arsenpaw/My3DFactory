@@ -1,0 +1,152 @@
+{
+  "id": "v001",
+  "date": "2026-12-13 21:41",
+  "summary": "Initial version: two-piece twist-lock capsule (base + lid) for one 40 mm ball; Ø50.7 × 46.2 mm closed, click-lock after a 35° turn.",
+  "based_on": null,
+  "brief_changed": false,
+  "param_changes": [
+    {
+      "name": "BALL_CLEAR",
+      "old": null,
+      "new": "0.4"
+    },
+    {
+      "name": "BALL_D_MAX",
+      "old": null,
+      "new": "40.6"
+    },
+    {
+      "name": "BASE_CAVITY_DEPTH",
+      "old": null,
+      "new": "28.0"
+    },
+    {
+      "name": "BED_GAP",
+      "old": null,
+      "new": "8.0"
+    },
+    {
+      "name": "CHAMFER",
+      "old": null,
+      "new": "0.6"
+    },
+    {
+      "name": "DETENT_DEG",
+      "old": null,
+      "new": "3.0"
+    },
+    {
+      "name": "DETENT_H",
+      "old": null,
+      "new": "0.45"
+    },
+    {
+      "name": "END_WALL",
+      "old": null,
+      "new": "2.4"
+    },
+    {
+      "name": "LEDGE_GAP",
+      "old": null,
+      "new": "0.3"
+    },
+    {
+      "name": "LOCK_ANGLE",
+      "old": null,
+      "new": "35.0"
+    },
+    {
+      "name": "PIN_CLEAR",
+      "old": null,
+      "new": "0.2"
+    },
+    {
+      "name": "PIN_COUNT",
+      "old": null,
+      "new": "2"
+    },
+    {
+      "name": "PIN_DEPTH",
+      "old": null,
+      "new": "0.9"
+    },
+    {
+      "name": "PIN_FROM_EDGE",
+      "old": null,
+      "new": "1.5"
+    },
+    {
+      "name": "PIN_H",
+      "old": null,
+      "new": "3.0"
+    },
+    {
+      "name": "PIN_W",
+      "old": null,
+      "new": "4.0"
+    },
+    {
+      "name": "RIM_CHAMFER",
+      "old": null,
+      "new": "0.4"
+    },
+    {
+      "name": "SKIRT_FIT",
+      "old": null,
+      "new": "0.25"
+    },
+    {
+      "name": "SKIRT_WALL",
+      "old": null,
+      "new": "2.0"
+    },
+    {
+      "name": "SPIGOT_H",
+      "old": null,
+      "new": "9.0"
+    },
+    {
+      "name": "SPIGOT_WALL",
+      "old": null,
+      "new": "2.4"
+    }
+  ],
+  "params": {
+    "BALL_D_MAX": "40.6",
+    "BALL_CLEAR": "0.4",
+    "SPIGOT_WALL": "2.4",
+    "SKIRT_WALL": "2.0",
+    "SKIRT_FIT": "0.25",
+    "END_WALL": "2.4",
+    "BASE_CAVITY_DEPTH": "28.0",
+    "SPIGOT_H": "9.0",
+    "LEDGE_GAP": "0.3",
+    "BED_GAP": "8.0",
+    "CHAMFER": "0.6",
+    "RIM_CHAMFER": "0.4",
+    "PIN_COUNT": "2",
+    "PIN_W": "4.0",
+    "PIN_H": "3.0",
+    "PIN_DEPTH": "0.9",
+    "PIN_FROM_EDGE": "1.5",
+    "PIN_CLEAR": "0.2",
+    "LOCK_ANGLE": "35.0",
+    "DETENT_DEG": "3.0",
+    "DETENT_H": "0.45"
+  },
+  "report": {
+    "part": "ping_pong_ball_case",
+    "valid": true,
+    "bbox_mm": {
+      "x": 109.422,
+      "y": 50.706,
+      "z": 30.421
+    },
+    "volume_cm3": 36.816,
+    "build_volume_mm": null,
+    "fits_build_volume": null,
+    "warnings": [
+      "build volume unknown: fill in the printer profile in CLAUDE.md"
+    ]
+  }
+}

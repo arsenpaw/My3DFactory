@@ -1,0 +1,48 @@
+{
+  "id": "v002",
+  "date": "2026-12-13 21:46",
+  "summary": "Printer and material confirmed: Bambu Lab A1 mini, PETG (Тірапласт). Geometry unchanged; build-volume check now passes (fits 180×180×180).",
+  "based_on": "v001",
+  "brief_changed": true,
+  "param_changes": [],
+  "params": {
+    "BALL_D_MAX": "40.6",
+    "BALL_CLEAR": "0.4",
+    "SPIGOT_WALL": "2.4",
+    "SKIRT_WALL": "2.0",
+    "SKIRT_FIT": "0.25",
+    "END_WALL": "2.4",
+    "BASE_CAVITY_DEPTH": "28.0",
+    "SPIGOT_H": "9.0",
+    "LEDGE_GAP": "0.3",
+    "BED_GAP": "8.0",
+    "CHAMFER": "0.6",
+    "RIM_CHAMFER": "0.4",
+    "PIN_COUNT": "2",
+    "PIN_W": "4.0",
+    "PIN_H": "3.0",
+    "PIN_DEPTH": "0.9",
+    "PIN_FROM_EDGE": "1.5",
+    "PIN_CLEAR": "0.2",
+    "LOCK_ANGLE": "35.0",
+    "DETENT_DEG": "3.0",
+    "DETENT_H": "0.45"
+  },
+  "report": {
+    "part": "ping_pong_ball_case",
+    "valid": true,
+    "bbox_mm": {
+      "x": 109.422,
+      "y": 50.706,
+      "z": 30.421
+    },
+    "volume_cm3": 36.816,
+    "build_volume_mm": [
+      180.0,
+      180.0,
+      180.0
+    ],
+    "fits_build_volume": true,
+    "warnings": []
+  }
+}
