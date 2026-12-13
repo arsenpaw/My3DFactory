@@ -1,0 +1,14 @@
+# Plastic profile. One file per filament; choose the default in config/profile.toml.
+
+name = "Generic PLA"
+type = "PLA"
+brand = ""
+nozzle_temp_c = [190, 220]
+bed_temp_c = [55, 65]
+heat_limit_c = 55          # softens above this: not for cars in summer, dishwashers, motors
+stiffness = "rigid; can crack under impact or repeated bending"
+needs_enclosure = false
+clearance_extra_mm = 0.0   # added to every [fit] clearance for this plastic
+good_for = "display parts, jigs, prototypes, indoor brackets"
+avoid = "snap-fits that flex often, heat, long outdoor use"
+notes = ""

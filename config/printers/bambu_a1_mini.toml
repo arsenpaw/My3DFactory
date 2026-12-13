@@ -1,0 +1,25 @@
+# Printer profile. One file per printer; choose the active one in config/profile.toml.
+
+name = "Bambu Lab A1 mini"
+build_volume_mm = [180, 180, 180]   # X, Y, Z
+nozzle_mm = 0.4
+layer_height_mm = 0.2
+slicer = "Bambu Studio"
+enclosed = false                    # open frame: warps ABS/ASA on larger parts
+nozzle_max_c = 300
+bed_max_c = 80
+
+# Clearance per side, mm. Starting values: print a tolerance coupon and tune these.
+[fit]
+press = 0.1              # parts pushed together, stay put
+snug = 0.2               # slides or turns by hand
+loose = 0.35             # drops in
+m3_clearance_hole_d = 3.4  # hole diameter for an M3 screw
+
+# Printability minimums the checks use
+[rules]
+min_wall_mm = 1.2        # 3 perimeters at 0.4 mm nozzle
+structural_wall_mm = 2.0
+min_feature_mm = 0.8
+max_bridge_mm = 20
+max_overhang_deg = 45

@@ -1,0 +1,14 @@
+# Plastic profile. One file per filament; choose the default in config/profile.toml.
+
+name = "Generic PETG"
+type = "PETG"
+brand = ""
+nozzle_temp_c = [230, 250]
+bed_temp_c = [70, 80]
+heat_limit_c = 70
+stiffness = "tough, slightly flexible; good for clips and twist-locks"
+needs_enclosure = false
+clearance_extra_mm = 0.05  # PETG tends to string and print a little fat; tune with a coupon
+good_for = "functional parts, cases, clips, outdoor parts"
+avoid = "very fine detail; overhangs past 45° string more than PLA"
+notes = "Sticks very hard to smooth PEI: use the textured plate, or glue stick as a release layer."

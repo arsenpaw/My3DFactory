@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Render a part: run parts/<name>/model.py, export STL + STEP + preview PNGs, write out/report.json.
 
-    python scripts/render.py <part_name> [--build-volume 256x256x256]
+    .venv/bin/python scripts/render.py <part_name> [--build-volume 256x256x256]
 
-The build volume is read from the "build volume:" line in CLAUDE.md unless given on the command line.
+The build volume comes from the active printer in config/ (see scripts/config.py) unless given on the
+command line. Printer/material mismatches (e.g. ASA on an open-frame printer) are reported as warnings.
 Exits non-zero if the shape is invalid or does not fit the build volume.
 """
 from __future__ import annotations
@@ -28,15 +29,7 @@ VIEWS = {
 TOL = 0.05  # mm, origin checks (CadQuery bounding boxes are ~0.01 mm loose on curved faces)
 
 
-def build_volume(arg: str | None) -> tuple[float, float, float] | None:
-    text = arg
-    if text is None:
-        claude_md = ROOT / "CLAUDE.md"
-        if claude_md.is_file():
-            m = re.search(r"build volume:\s*([^\n]+)", claude_md.read_text(), re.IGNORECASE)
-            text = m.group(1) if m else None
-    if not text:
-        return None
+def parse_volume(text: str) -> tuple[float, float, float] | None:
     m = re.search(r"(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)", text)
     return tuple(float(v) for v in m.groups()) if m else None
 
@@ -44,7 +37,7 @@ def build_volume(arg: str | None) -> tuple[float, float, float] | None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("part_name")
-    ap.add_argument("--build-volume", help="e.g. 256x256x256 (mm); overrides CLAUDE.md")
+    ap.add_argument("--build-volume", help="e.g. 256x256x256 (mm); overrides the printer config")
     a = ap.parse_args()
 
     try:
@@ -117,10 +110,23 @@ def main() -> int:
     if abs(cx) > TOL or abs(cy) > TOL:
         warnings.append(f"not centred in XY (centre=({cx:.3f}, {cy:.3f}))")
 
-    vol = build_volume(a.build_volume)
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import config
+
+    printer = material = None
+    vol = parse_volume(a.build_volume) if a.build_volume else None
+    try:
+        cfg = config.load(part_name=a.part_name)
+        printer = {"id": cfg["printer"]["id"], "name": cfg["printer"].get("name")}
+        material = {"id": cfg["material"]["id"], "name": cfg["material"].get("name")}
+        warnings.extend(cfg["warnings"])
+        if vol is None and cfg["printer"].get("build_volume_mm"):
+            vol = tuple(float(v) for v in cfg["printer"]["build_volume_mm"])
+    except config.ConfigError as e:
+        warnings.append(f"config: {e}")
     fits = None
     if vol is None:
-        warnings.append("build volume unknown: fill in the printer profile in CLAUDE.md")
+        warnings.append("build volume unknown: set the printer in config/profile.toml")
     else:
         fits = all(s <= v for s, v in zip(size, vol))
 
@@ -129,12 +135,14 @@ def main() -> int:
         "valid": valid,
         "bbox_mm": dict(zip("xyz", size)),
         "volume_cm3": round(shape.Volume() / 1000.0, 3),
+        "printer": printer,
+        "material": material,
         "build_volume_mm": list(vol) if vol else None,
         "fits_build_volume": fits,
         "warnings": warnings,
     }
-    (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps(report, indent=2))
+    (out / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    print(json.dumps(report, indent=2, ensure_ascii=False))
     print(f"wrote {stl.relative_to(ROOT)}, {step.relative_to(ROOT)}, {views.relative_to(ROOT)}/*.png")
 
     if not valid:

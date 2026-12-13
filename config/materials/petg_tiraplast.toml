@@ -1,0 +1,15 @@
+# Plastic profile. One file per filament; choose the default in config/profile.toml.
+# Based on generic PETG values: check the temperatures against the spool label.
+
+name = "PETG Тірапласт (Tiraplast)"
+type = "PETG"
+brand = "Тірапласт"
+nozzle_temp_c = [230, 250]   # check spool label
+bed_temp_c = [70, 80]        # check spool label
+heat_limit_c = 70
+stiffness = "tough, slightly flexible; good for clips and twist-locks"
+needs_enclosure = false
+clearance_extra_mm = 0.0     # tune after the first fit test
+good_for = "functional parts, cases, clips, outdoor parts"
+avoid = "very fine detail"
+notes = "Sticks very hard to smooth PEI: use the textured plate, or glue stick as a release layer."

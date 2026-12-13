@@ -1,0 +1,6 @@
+# Active profile: the printer and default plastic this copy of the repo designs for.
+# Each user sets these once. Names are file names (without .toml) in config/printers and config/materials.
+# A part can use a different plastic with a "Material config: <name>" line in its brief.md.
+
+printer = "bambu_a1_mini"
+material = "petg_tiraplast"

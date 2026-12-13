@@ -30,8 +30,8 @@ parts/<part_name>/            # snake_case, e.g. cable_clip_6mm
   artifact/                   # generated viewer files (gitignored; rebuilt from versions/)
 ```
 
-Python: use the project venv, `.venv/bin/python` (3.12, has cadquery + cairosvg). If `.venv` is missing:
-`uv venv --python python3.12 .venv && uv pip install --python .venv/bin/python cadquery cairosvg`.
+Python: use the project venv, `.venv/bin/python` (has cadquery + cairosvg). If `.venv` is missing, run `scripts/setup.sh`.
+Printer and plastic come from `config/` (see CLAUDE.md); never assume them.
 
 The top-level `brief.md`, `model.py` and `out/` are always the **current** version. `versions/vNNN/` are frozen snapshots — **never edit, delete, or renumber anything under `versions/`**, and never rewrite past entries in `HISTORY.md`.
 
@@ -42,7 +42,7 @@ The top-level `brief.md`, `model.py` and `out/` are always the **current** versi
 
 ## New part
 
-1. **Brief first.** Create `parts/<part_name>/brief.md` from the template in `CLAUDE.md`, filled from the description.
+1. **Brief first.** Run `.venv/bin/python scripts/config.py` for the active printer and plastic. If it prints a WARNING, or the part's use clashes with the plastic (heat limit, `avoid`), tell the user first. Create `parts/<part_name>/brief.md` from the template in `CLAUDE.md`, filled from the description; record the printer and plastic, and add `Material config: <name>` only when the part uses a plastic other than the profile default. Take clearances from `config.py`'s `fit_mm` and minimums from its `rules`, and write them into `model.py` as literal parameters.
    - Any dimension needed for fit or function that the user did not give → **stop and ask** (CLAUDE.md hard rule 1). Ask for all missing critical dimensions in one message.
    - Cosmetic dimensions you choose go under `Cosmetic freedom` as explicit assumptions.
    - If the part mates with something, offer a tolerance test coupon before the full part.

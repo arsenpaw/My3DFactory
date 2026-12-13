@@ -1,0 +1,14 @@
+# Plastic profile. One file per filament; choose the default in config/profile.toml.
+
+name = "Generic TPU 95A"
+type = "TPU"
+brand = ""
+nozzle_temp_c = [220, 240]
+bed_temp_c = [35, 50]
+heat_limit_c = 60
+stiffness = "flexible, rubbery"
+needs_enclosure = false
+clearance_extra_mm = 0.0
+good_for = "bumpers, feet, gaskets, grips, soft cases"
+avoid = "precise fits, bridges, rigid parts"
+notes = "Print slowly. Feed it straight from the spool, not through an AMS."
